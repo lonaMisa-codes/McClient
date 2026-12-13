@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q ReplayApp.zip
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -15,7 +17,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Build relay for Android (arm64)
-        working-directory: relay
+        working-directory: ReplayApp/relay
         run: |
           go mod tidy
           export CC=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang
@@ -24,8 +26,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug --no-daemon
+      - name: Build APK
+        working-directory: ReplayApp
+        run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: Replay-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ReplayApp/app/build/outputs/apk/debug/*.apk
